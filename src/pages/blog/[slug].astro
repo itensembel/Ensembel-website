@@ -63,7 +63,7 @@ const head = post
       <div class="wrap mt-10 sm:mt-14">
         <img src={coverUrl(post.cover.id, 1600)} srcset={coverSrcset(post.cover.id, [640, 1200, 1600, 2400])} sizes="(min-width: 1240px) 1152px, 94vw" width={post.cover.w} height={post.cover.h} alt="" fetchpriority="high" class="mx-auto max-h-[80svh] w-full max-w-6xl rounded-[24px] bg-paper-2 object-cover" />
       </div>
-      <div class="mx-auto mt-12 max-w-[44rem] px-4 sm:mt-16 sm:px-6">
+      <div class="mx-auto mt-10 max-w-[64rem] px-4 sm:mt-12 sm:px-6">
         <div class="post-body" set:html={renderMarkdown(post.content)} />
         <div class="mt-14 flex flex-wrap items-center gap-2 border-t border-line pt-8">
           <p class="mr-auto font-medium">Share this post</p>

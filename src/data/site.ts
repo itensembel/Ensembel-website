@@ -18,6 +18,10 @@ export const site = {
   founded: 2008,
 };
 
+// How the enquiry form sends: 'whatsapp' opens a chat with the details filled in.
+// 'email' uses src/pages/api/enquiry.ts and needs SMTP_USER and SMTP_PASS set in Vercel first.
+export const enquiryVia: 'whatsapp' | 'email' = 'whatsapp';
+
 export const nav = [
   { label: 'Work', href: '#work' },
   { label: 'Services', href: '#services' },

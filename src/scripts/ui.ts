@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { app, lockScroll } from './state';
 import { isPaused, setPaused } from './video';
+import { enquiryVia, site } from '../data/site';
 
 const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -104,7 +105,7 @@ function initDrawer() {
     if (drawer.hidden) return;
     if (e.key === 'Escape') close();
     if (e.key === 'Tab') {
-      const f = Array.from(panel.querySelectorAll<HTMLElement>('button, input:not([tabindex="-1"]), select, textarea')).filter((el) => el.offsetParent !== null);
+      const f = Array.from(panel.querySelectorAll<HTMLElement>('a[href], button, input:not([tabindex="-1"]), select, textarea')).filter((el) => el.offsetParent !== null);
       const i = f.indexOf(document.activeElement as HTMLElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1]?.focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0]?.focus(); }
@@ -136,19 +137,60 @@ function initForm() {
     el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') check(name); });
   });
 
-  form.addEventListener('submit', (e) => {
+  const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
+  const failed = document.getElementById('enquiry-error')!;
+  const whatsapp = document.getElementById('enquiry-whatsapp') as HTMLAnchorElement;
+
+  // Opens a chat with everything the visitor typed; also the fallback if email fails.
+  const whatsappHref = () => {
+    const lines = Array.from(form.elements)
+      .filter((el): el is HTMLInputElement => 'value' in el && !!(el as HTMLInputElement).name && (el as HTMLInputElement).name !== 'website' && !!(el as HTMLInputElement).value.trim())
+      .map((el) => `${form.querySelector(`label[for="${el.id}"]`)?.firstChild?.textContent?.trim()}: ${el.value.trim()}`);
+    return `${site.whatsapp.split('?')[0]}?text=${encodeURIComponent(["Hi, I'd like to plan an event.", ...lines].join('\n'))}`;
+  };
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (button.disabled) return;
     if ((form.elements.namedItem('website') as HTMLInputElement).value) return;
     const invalid = Object.keys(rules).filter((n) => !check(n));
     if (invalid.length) { field(invalid[0]).focus(); return; }
 
-    // PHP endpoint will connect here, e.g. fetch('/enquiry.php', { method: 'POST', body: new FormData(form) }).
     const done = () => {
       form.hidden = true;
       success.hidden = false;
       success.focus();
       if (app.motion) gsap.from(success, { opacity: 0, y: 16, duration: 0.6, ease: 'power3.out' });
     };
-    app.motion ? gsap.to(form, { opacity: 0, y: -12, duration: 0.35, ease: 'power2.in', onComplete: done }) : done();
+    const finish = () => { app.motion ? gsap.to(form, { opacity: 0, y: -12, duration: 0.35, ease: 'power2.in', onComplete: done }) : done(); };
+
+    if ((enquiryVia as string) === 'whatsapp') {
+      const href = whatsappHref();
+      (document.getElementById('enquiry-reopen') as HTMLAnchorElement).href = href;
+      const chat = window.open(href, '_blank');
+      if (chat) chat.opener = null;
+      else location.href = href; // new tab blocked
+      return finish();
+    }
+
+    failed.hidden = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    const res = await fetch('/api/enquiry', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      signal: AbortSignal.timeout(30_000),
+    }).catch(() => null);
+    button.disabled = false;
+    button.textContent = 'Send enquiry';
+    if (!res?.ok) {
+      whatsapp.href = whatsappHref();
+      failed.hidden = false;
+      failed.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+
+    finish();
   });
 }

@@ -1,5 +1,6 @@
 ---
-import { eventTypes, budgets } from '../data/site';
+import { enquiryVia, eventTypes, budgets, site } from '../data/site';
+const viaWhatsapp = (enquiryVia as string) === 'whatsapp';
 const input = 'mt-1.5 block w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink transition-colors hover:border-ink/25 focus:border-accent-ink aria-[invalid=true]:border-[#b42318]';
 const label = 'block text-sm font-medium text-ink/80';
 ---
@@ -71,7 +72,12 @@ const label = 'block text-sm font-medium text-ink/80';
           <label for="f-website">Website</label>
           <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
-        <button type="submit" class="btn-accent mt-6 w-full">Send enquiry</button>
+        <div id="enquiry-error" class="mt-6 rounded-xl border border-[#b42318]/30 bg-white p-5" role="alert" hidden>
+          <p class="font-semibold">Your enquiry wasn't sent</p>
+          <p class="mt-1 text-sm text-ink/70">Send the same details on WhatsApp, or call us on <a href={site.phoneHref} class="font-medium whitespace-nowrap underline underline-offset-4">{site.phone}</a>.</p>
+          <a id="enquiry-whatsapp" href={site.whatsapp} target="_blank" rel="noopener" class="btn-ghost mt-4">Send on WhatsApp</a>
+        </div>
+        <button type="submit" class="btn-accent mt-6 w-full disabled:cursor-progress disabled:opacity-60">{viaWhatsapp ? 'Send on WhatsApp' : 'Send enquiry'}</button>
         <p class="mt-3 text-center text-sm text-ink/60">We only use your details to respond to this enquiry.</p>
       </form>
 
@@ -79,8 +85,21 @@ const label = 'block text-sm font-medium text-ink/80';
         <span class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent-soft text-accent-ink" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 5 5L20 7" /></svg>
         </span>
-        <p class="mt-6 font-display text-2xl font-semibold tracking-tight">Thank you. We'll respond within one working day.</p>
-        <button type="button" class="btn-ghost mt-8" data-drawer-close>Close</button>
+        {viaWhatsapp ? (
+          <Fragment>
+            <p class="mt-6 font-display text-2xl font-semibold tracking-tight">Now press send in WhatsApp</p>
+            <p class="mx-auto mt-3 max-w-sm text-ink/70">Your details are filled in and ready. We'll respond within one working day.</p>
+            <div class="mt-8 flex flex-wrap justify-center gap-2">
+              <a id="enquiry-reopen" href={site.whatsapp} target="_blank" rel="noopener" class="btn-accent">Open WhatsApp again</a>
+              <button type="button" class="btn-ghost" data-drawer-close>Close</button>
+            </div>
+          </Fragment>
+        ) : (
+          <Fragment>
+            <p class="mt-6 font-display text-2xl font-semibold tracking-tight">Thank you. We'll respond within one working day.</p>
+            <button type="button" class="btn-ghost mt-8" data-drawer-close>Close</button>
+          </Fragment>
+        )}
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
 ---
-import { nav, site, social } from '../data/site';
+import { navFor, site, social } from '../data/site';
+const nav = navFor(Astro.url.pathname);
 const mark = 'ENSEMBEL'.split('');
 ---
 

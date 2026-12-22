@@ -1,0 +1,27 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Base from './Base.astro';
+import Backdrop from '../components/Backdrop.astro';
+import Header from '../components/Header.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Enquiry from '../components/Enquiry.astro';
+
+type Props = ComponentProps<typeof Base> & { threads?: boolean };
+const { threads, ...head } = Astro.props;
+---
+
+<Base {...head}>
+  <Backdrop threads={threads} />
+  <Header />
+  <main id="main" class="relative z-[1]">
+    <slot />
+    <Contact />
+  </main>
+  <Footer />
+  <Enquiry />
+  <script>
+    import { initApp } from '../scripts/main';
+    initApp();
+  </script>
+</Base>

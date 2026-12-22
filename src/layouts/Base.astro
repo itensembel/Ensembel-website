@@ -5,7 +5,10 @@ import { site } from '../data/site';
 const origin = (Astro.site ?? new URL(site.url)).origin;
 const ogImage = `${origin}/images/og.jpg`;
 
-const jsonLd = {
+type Props = { title?: string; description?: string; canonical?: string; image?: string; imageAlt?: string; type?: string; jsonLd?: object };
+const { title = site.title, description = site.description, canonical, image, imageAlt = 'Ensembel Events — corporate and government event management, New Delhi', type = 'website', jsonLd } = Astro.props;
+
+const business = {
   '@context': 'https://schema.org',
   '@type': 'LocalBusiness',
   name: site.name,
@@ -30,22 +33,22 @@ const jsonLd = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.title}</title>
-    <meta name="description" content={site.description} />
-    <link rel="canonical" href={site.url} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical ?? site.url} />
     <meta name="theme-color" content="#faf8f4" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={site.title} />
-    <meta property="og:description" content={site.description} />
-    <meta property="og:url" content={`${origin}/`} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical ?? `${origin}/`} />
+    <meta property="og:image" content={image ?? ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Ensembel Events — corporate and government event management, New Delhi" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? business).replace(/</g, '\\u003c')} />
     <!-- Decide before first paint whether motion is allowed. -->
     <script is:inline>
       (function () {

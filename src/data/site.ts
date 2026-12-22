@@ -23,8 +23,15 @@ export const nav = [
   { label: 'Services', href: '#services' },
   { label: 'Showreel', href: '#showreel' },
   { label: 'Clients', href: '#clients' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '#contact' },
 ];
+
+// The blog only exists on the .in site, so its canonical links use this address.
+export const blogOrigin = 'https://www.ensembelevents.in';
+
+/** Section links work from any page: "#work" becomes "/#work" away from the homepage. */
+export const navFor = (pathname: string) => nav.map((n) => ({ ...n, href: n.href.startsWith('#') && pathname !== '/' ? `/${n.href}` : n.href }));
 
 // Each category re-tints the page when chosen.
 export const categories: { id: Category; label: string }[] = [

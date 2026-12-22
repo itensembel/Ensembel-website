@@ -1,0 +1,103 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import PostCard from '../../components/PostCard.astro';
+import { blogOrigin, site } from '../../data/site';
+import { coverSrcset, coverUrl, formatDate, getPost, getPosts, setCache, type Post, type PostSummary } from '../../lib/blog';
+import { renderMarkdown } from '../../lib/markdown';
+
+export const prerender = false;
+
+let post: Post | null = null;
+let more: PostSummary[] = [];
+let failed = false;
+try {
+  const [found, all] = await Promise.all([getPost(Astro.params.slug!), getPosts().catch(() => [])]);
+  post = found;
+  more = all.filter((p) => p.slug !== found?.slug).slice(0, 3);
+} catch (e) {
+  console.error(e);
+  failed = true;
+}
+if (!post) Astro.response.status = failed ? 503 : 404;
+setCache(Astro.response.headers, !!post);
+
+const url = `${blogOrigin}/blog/${post?.slug ?? ''}`;
+const share = post && [
+  { label: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}` },
+  { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
+];
+const head = post
+  ? {
+      title: `${post.title} — Ensembel Events`,
+      description: post.excerpt,
+      canonical: url,
+      image: coverUrl(post.cover.id, 1200, '1200:630'),
+      imageAlt: post.title,
+      type: 'article',
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        image: coverUrl(post.cover.id, 1200, '1200:630'),
+        datePublished: post.date,
+        dateModified: post.updated ?? post.date,
+        mainEntityOfPage: url,
+        author: { '@type': 'Organization', name: site.name },
+        publisher: { '@type': 'Organization', name: site.name },
+      },
+    }
+  : { title: failed ? 'Post unavailable — Ensembel Events' : 'Post not found — Ensembel Events', canonical: `${blogOrigin}/blog` };
+---
+
+<Blog {...head} threads={!post}>
+  {post ? (
+    <article class="pt-32 sm:pt-40">
+      <header class="wrap text-center">
+        <a href="/blog" class="link-underline gap-2 text-[0.95rem] text-ink/70 hover:text-ink">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>All posts
+        </a>
+        <h1 class="mx-auto mt-5 max-w-[20ch] text-[clamp(2.4rem,5.6vw,4.75rem)] leading-[1.14] [overflow-wrap:anywhere]" data-split>{post.title}</h1>
+        <p class="mt-6 text-ink/60" data-reveal><time datetime={post.date}>{formatDate(post.date)}</time><span class="mx-2.5" aria-hidden="true">·</span>{post.minutes} min read</p>
+      </header>
+      <div class="wrap mt-10 sm:mt-14">
+        <img src={coverUrl(post.cover.id, 1600)} srcset={coverSrcset(post.cover.id, [640, 1200, 1600, 2400])} sizes="(min-width: 1240px) 1152px, 94vw" width={post.cover.w} height={post.cover.h} alt="" fetchpriority="high" class="mx-auto max-h-[80svh] w-full max-w-6xl rounded-[24px] bg-paper-2 object-cover" />
+      </div>
+      <div class="mx-auto mt-12 max-w-[44rem] px-4 sm:mt-16 sm:px-6">
+        <div class="post-body" set:html={renderMarkdown(post.content)} />
+        <div class="mt-14 flex flex-wrap items-center gap-2 border-t border-line pt-8">
+          <p class="mr-auto font-medium">Share this post</p>
+          {share!.map((s) => <a href={s.href} target="_blank" rel="noopener" class="btn-ghost">{s.label}</a>)}
+          <button type="button" class="btn-ghost" data-copy={url} aria-live="polite">Copy link</button>
+        </div>
+      </div>
+    </article>
+  ) : (
+    <section class="wrap pt-40 pb-12 text-center sm:pt-52">
+      <h1 class="h2">{failed ? "We couldn't load this post" : "We couldn't find that post"}</h1>
+      <p class="mx-auto mt-5 max-w-md text-ink/65">{failed ? 'Please refresh the page in a moment.' : 'It may have been moved or removed.'}</p>
+      <a href="/blog" class="btn-accent mt-8">See all posts</a>
+    </section>
+  )}
+  {more.length > 0 && (
+    <section class="wrap pt-20 sm:pt-28" aria-labelledby="more-title">
+      <h2 id="more-title" class="text-[clamp(1.9rem,3.4vw,3rem)]">More from the <em>blog</em></h2>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {more.map((p) => <PostCard post={p} reveal />)}
+      </div>
+    </section>
+  )}
+</Blog>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy!);
+      btn.textContent = 'Link copied';
+    } catch {
+      btn.textContent = 'Copy failed';
+    }
+    setTimeout(() => (btn.textContent = 'Copy link'), 2000);
+  });
+</script>

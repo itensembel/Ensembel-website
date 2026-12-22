@@ -115,8 +115,7 @@ export function initThread(canvas: HTMLCanvasElement, palette: Record<string, st
     time += dt;
 
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const target = scrollY / max;
-    progress += (target - progress) * 0.08;
+    progress += (scrollY / max - progress) * 0.08;
     velocity += (Math.min(Math.abs(scrollY - lastScroll) / 60, 1) - velocity) * 0.06;
     lastScroll = scrollY;
     pointer.x += (pointer.tx - pointer.x) * 0.05;

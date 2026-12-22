@@ -55,9 +55,9 @@ function reveals() {
   });
 
   // Showreel screen opens up from a narrower frame as it scrolls in.
-  gsap.fromTo('.screen', { clipPath: 'inset(0% 9% 0% 9% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none', scrollTrigger: { trigger: '.screen', start: 'top 95%', end: 'top 35%', scrub: true } });
+  if (document.querySelector('.screen')) gsap.fromTo('.screen', { clipPath: 'inset(0% 9% 0% 9% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', ease: 'none', scrollTrigger: { trigger: '.screen', start: 'top 95%', end: 'top 35%', scrub: true } });
 
-  gsap.fromTo('.process-line', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 80%', end: 'bottom 55%', scrub: true } });
+  if (document.querySelector('.steps')) gsap.fromTo('.process-line', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 80%', end: 'bottom 55%', scrub: true } });
   gsap.utils.toArray<HTMLElement>('.process-step').forEach((step, i) => {
     ScrollTrigger.create({
       trigger: '.steps', start: `top+=${i * 14} 78%`,
@@ -70,10 +70,11 @@ function reveals() {
 }
 
 export function initAnimations() {
-  intro();
+  const home = !!document.querySelector('.hero');
+  if (home) intro();
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
   fonts.then(() => {
-    gsap.matchMedia().add('(min-width: 1024px)', () => { heroDepth(); });
+    if (home) gsap.matchMedia().add('(min-width: 1024px)', () => { heroDepth(); });
     reveals();
     ScrollTrigger.refresh();
     let t = 0;

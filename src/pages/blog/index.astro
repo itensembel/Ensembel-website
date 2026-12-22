@@ -1,0 +1,68 @@
+---
+import Blog from '../../layouts/Blog.astro';
+import PostCard from '../../components/PostCard.astro';
+import { blogOrigin } from '../../data/site';
+import { coverSrcset, coverUrl, formatDate, getPosts, setCache, type PostSummary } from '../../lib/blog';
+
+export const prerender = false;
+
+let posts: PostSummary[] = [];
+let failed = false;
+try {
+  posts = await getPosts();
+} catch (e) {
+  console.error(e);
+  failed = true;
+  Astro.response.status = 503;
+}
+setCache(Astro.response.headers, !failed);
+
+const [lead, ...rest] = posts;
+const description = 'Ideas, event stories and practical planning advice from the Ensembel Events team in New Delhi.';
+---
+
+<Blog title="Blog — Ensembel Events" description={description} canonical={`${blogOrigin}/blog`} jsonLd={{ '@context': 'https://schema.org', '@type': 'Blog', name: 'Ensembel Events Blog', url: `${blogOrigin}/blog`, description }}>
+  <section class="pt-32 pb-10 sm:pt-36 sm:pb-12">
+    <div class="wrap">
+      <p class="eyebrow" data-reveal>The Ensembel blog</p>
+      <h1 class="mt-5 max-w-[14ch] text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[1.14]" data-split>Stories from <em>behind the stage</em>.</h1>
+      <p class="mt-6 max-w-xl text-lg text-ink/65" data-reveal>Event stories, ideas and practical planning advice from our team.</p>
+    </div>
+  </section>
+
+  {lead ? (
+    <section class="wrap pb-16 sm:pb-24" aria-label="All posts">
+      <article class="card group relative grid overflow-hidden lg:grid-cols-12">
+        <div class="relative aspect-[3/2] overflow-hidden bg-paper-2 lg:col-span-7 lg:aspect-auto lg:min-h-[30rem]">
+          <img src={coverUrl(lead.cover.id, 1200, '3:2')} srcset={coverSrcset(lead.cover.id, [640, 1200, 1800], '3:2')} sizes="(min-width: 1024px) 56vw, 94vw" alt="" fetchpriority="high" class="media-fit transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
+        </div>
+        <div class="flex flex-col justify-center p-6 sm:p-10 lg:col-span-5 lg:p-12">
+          <p class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink/60">
+            <span class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent-ink">Latest</span>
+            <time datetime={lead.date}>{formatDate(lead.date)}</time><span aria-hidden="true">·</span>{lead.minutes} min read
+          </p>
+          <h2 class="mt-5 text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.08] [overflow-wrap:anywhere]">
+            <a href={`/blog/${lead.slug}`} class="transition-colors group-hover:text-accent-ink after:absolute after:inset-0">{lead.title}</a>
+          </h2>
+          <p class="mt-4 line-clamp-4 text-ink/65">{lead.excerpt}</p>
+          <p class="mt-8 inline-flex items-center gap-2 font-medium" aria-hidden="true">Read the post
+            <svg class="transition-transform duration-300 group-hover:translate-x-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </p>
+        </div>
+      </article>
+      {rest.length > 0 && (
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.map((post) => <PostCard post={post} reveal />)}
+        </div>
+      )}
+    </section>
+  ) : (
+    <section class="wrap pb-16 sm:pb-24">
+      <div class="card px-6 py-16 text-center sm:py-24">
+        <h2 class="text-3xl">{failed ? "We couldn't load the posts" : 'Our first posts are on the way'}</h2>
+        <p class="mx-auto mt-4 max-w-md text-ink/65">{failed ? 'Please refresh the page in a moment.' : 'Until then, take a look at the events we have produced.'}</p>
+        <a href={failed ? '/blog' : '/#work'} class="btn-ghost mt-8">{failed ? 'Try again' : 'See our work'}</a>
+      </div>
+    </section>
+  )}
+</Blog>

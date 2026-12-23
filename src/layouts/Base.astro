@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { site } from '../data/site';
+import { christmasUntil, site } from '../data/site';
 
 const origin = (Astro.site ?? new URL(site.url)).origin;
 const ogImage = `${origin}/images/og.jpg`;
@@ -50,9 +50,10 @@ const business = {
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? business).replace(/</g, '\\u003c')} />
     <!-- Decide before first paint whether motion is allowed. -->
-    <script is:inline>
+    <script is:inline define:vars={{ christmasUntil }}>
       (function () {
         var d = document.documentElement;
+        if (Date.now() < Date.parse(christmasUntil)) d.classList.add('christmas');
         d.classList.add('js');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('js-motion');
         // Safety net: if the app script never starts, show content without motion.

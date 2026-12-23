@@ -34,6 +34,8 @@ import Enquiry from '../components/Enquiry.astro';
   <script>
     import { initApp } from '../scripts/main';
     initApp();
+    const page = document.documentElement.classList;
+    if (page.contains('christmas') && page.contains('js-motion')) import('../scripts/christmas').then((m) => m.startChristmas());
     const slot = document.getElementById('latest-posts')!;
     fetch('/partials/latest-posts')
       .then((r) => (r.ok ? r.text() : ''))

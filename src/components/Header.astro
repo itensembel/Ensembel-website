@@ -1,4 +1,5 @@
 ---
+import Logo from './Logo.astro';
 import { navFor, site } from '../data/site';
 const nav = navFor(Astro.url.pathname);
 const home = Astro.url.pathname === '/';
@@ -8,7 +9,7 @@ const home = Astro.url.pathname === '/';
   <div class="header-bg pointer-events-none absolute inset-0 border-b border-line bg-paper/80 opacity-0 backdrop-blur-xl transition-opacity duration-500"></div>
   <div class="wrap relative flex h-[4.75rem] items-center gap-6">
     <a href={home ? '#top' : '/'} class="shrink-0" aria-label={home ? 'Ensembel Events, back to top' : 'Ensembel Events, home'}>
-      <img src="/images/ensembel-logo.webp" alt="Ensembel Events" width="307" height="120" class="h-11 w-auto sm:h-12" />
+      <Logo class="h-11 w-auto sm:h-12" />
     </a>
     <nav aria-label="Primary" class="ml-auto hidden lg:block">
       <ul class="flex items-center gap-1">

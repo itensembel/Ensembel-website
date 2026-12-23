@@ -107,6 +107,12 @@ html.lenis, html.lenis body { height: auto; }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 
+/* Christmas snow and stars: above the page, below the header and menus, never in the way of clicks. */
+.christmas-sky {
+  position: absolute; inset: 0 0 auto; z-index: 2; width: 100%; height: 100svh; pointer-events: none;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
 /* Blog post body. The same rules are in the admin app for its preview. */
 .post-body { font-size: 1.125rem; line-height: 1.7; color: rgb(20 20 22 / 0.82); overflow-wrap: break-word; }
 .post-body > * + * { margin-top: 1.15em; }

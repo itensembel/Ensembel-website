@@ -2,6 +2,7 @@
 import Blog from '../../layouts/Blog.astro';
 import PostCard from '../../components/PostCard.astro';
 import { blogOrigin } from '../../data/site';
+import { businessId } from '../../lib/seo';
 import { coverSrcset, coverUrl, formatDate, getPosts, setCache, type PostSummary } from '../../lib/blog';
 
 export const prerender = false;
@@ -21,7 +22,7 @@ const [lead, ...rest] = posts;
 const description = 'Ideas, event stories and practical planning advice from the Ensembel Events team in New Delhi.';
 ---
 
-<Blog title="Blog — Ensembel Events" description={description} canonical={`${blogOrigin}/blog`} jsonLd={{ '@context': 'https://schema.org', '@type': 'Blog', name: 'Ensembel Events Blog', url: `${blogOrigin}/blog`, description }}>
+<Blog title="Event Planning Blog: Ideas & Advice | Ensembel Events" description={description} canonical={`${blogOrigin}/blog`} jsonLd={[{ '@type': 'Blog', '@id': `${blogOrigin}/blog#blog`, name: 'Ensembel Events Blog', url: `${blogOrigin}/blog`, description, publisher: { '@id': businessId } }]}>
   <section class="pt-32 pb-10 sm:pt-36 sm:pb-12">
     <div class="wrap">
       <p class="eyebrow" data-reveal>The Ensembel blog</p>

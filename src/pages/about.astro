@@ -1,0 +1,46 @@
+---
+import Page from '../layouts/Blog.astro';
+import PageHead from '../components/PageHead.astro';
+import { byId } from '../data/media';
+import { clients, site } from '../data/site';
+import { breadcrumbLd, businessId } from '../lib/seo';
+
+const trail: [string, string][] = [['About', '/about']];
+const photo = byId['fintech-summit'];
+const ld = { '@type': 'AboutPage', url: `${site.url}/about`, name: 'About Ensembel Events', about: { '@id': businessId } };
+const work = [
+  ['Almora Festival 2019', 'A four-day festival with more than 100 artists. We managed the complete event.', '/services/concerts-festivals'],
+  ['India Today Art Awards', 'Stage, seating and décor for an awards evening.', '/services/award-shows'],
+  ['Mint Fintech Summit 2016', 'Panels and keynotes for a business publication.', '/services/conferences-seminars'],
+  ['Coca-Cola Annual Meet', 'Conference by day, gala dinner by night.', '/services/corporate-events'],
+  ['Droom Pre-owned Auto Awards', 'An awards night with a live band.', '/services/award-shows'],
+  ['Aabhar', 'A partner appreciation event with hand-painted sets.', '/services/dealer-meets'],
+];
+---
+
+<Page threads={false} title="About Ensembel Events | Event Company in New Delhi" description="Ensembel Events is an event management company founded in 2008 in New Delhi. See who we are, who we have worked with and the events we have produced." jsonLd={[breadcrumbLd(trail), ld]}>
+  <PageHead trail={trail} h1="An event company from New Delhi, *since 2008*" lead="Ensembel Events was started in 2008 to close the gap between the event a company imagines and the event it gets. We plan and produce corporate, media, government and live events, with one team responsible from the first brief to pack-up." />
+  <section class="wrap grid items-start gap-10 pt-12 sm:pt-16 lg:grid-cols-12">
+    <img src={photo.src} width={photo.w} height={photo.h} alt={photo.alt} fetchpriority="high" class="w-full rounded-[20px] lg:col-span-7" />
+    <dl class="lg:col-span-5">
+      {[['Founded', '2008'], ['Office', `${site.address.street}, ${site.address.city} ${site.address.postcode}`], ['Area', 'Delhi NCR and all of India'], ['Phone', site.phone], ['Email', site.email]].map(([k, v]) => (
+        <div class="grid grid-cols-[6rem_1fr] gap-4 border-t border-line py-4"><dt class="text-ink/60">{k}</dt><dd class="font-medium [overflow-wrap:anywhere]">{v}</dd></div>
+      ))}
+    </dl>
+  </section>
+  <section class="wrap pt-16 sm:pt-24" aria-labelledby="work-title">
+    <h2 id="work-title" class="text-[clamp(1.9rem,3.4vw,3rem)]">Some of our work</h2>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {work.map(([name, text, href]) => (
+        <li class="card relative p-6 transition-colors hover:border-accent">
+          <h3 class="text-xl"><a href={href} class="after:absolute after:inset-0">{name}</a></h3>
+          <p class="mt-2 text-ink/65">{text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="wrap pt-16 sm:pt-24" aria-labelledby="with-title">
+    <h2 id="with-title" class="text-[clamp(1.9rem,3.4vw,3rem)]">Who we have worked with</h2>
+    <p class="mt-6 max-w-[56rem] text-lg leading-relaxed text-ink/75">{clients.map((c) => c.name).join(', ')}.</p>
+  </section>
+</Page>

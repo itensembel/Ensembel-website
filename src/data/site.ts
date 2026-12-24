@@ -4,10 +4,10 @@ import type { Category } from './media';
 
 export const site = {
   name: 'Ensembel Events',
-  url: 'https://www.ensembelevents.com',
-  title: 'Ensembel Events — Corporate & Government Event Management, New Delhi',
+  url: 'https://www.ensembelevents.in',
+  title: 'Event Management Company in Delhi NCR | Ensembel Events',
   description:
-    'Ensembel Events plans and produces corporate conferences, award shows, product launches, concerts and government events across India. New Delhi, since 2008.',
+    'Event management company in New Delhi since 2008. Corporate events, conferences, dealer meets, award shows, product launches and concerts across India.',
   tagline: 'You dream. We make.',
   phone: '+91 98111 14797',
   phoneHref: 'tel:+919811114797',
@@ -26,6 +26,15 @@ export const christmasUntil = '2027-01-02T00:00:00+05:30';
 // 'email' uses src/pages/api/enquiry.ts and needs SMTP_USER and SMTP_PASS set in Vercel first.
 export const enquiryVia: 'whatsapp' | 'email' = 'whatsapp';
 
+// Google tools. Nothing loads while a code is empty.
+export const google = {
+  // Tag Manager container. It loads Google Analytics (G-2QKZTD98Y9) itself, so do not add that ID to the site as well:
+  // every visit would be counted twice.
+  tagManagerId: 'GTM-M7QGL3JW',
+  // Search Console "HTML tag" code: only the part inside content="...".
+  siteVerification: '',
+};
+
 export const nav = [
   { label: 'Work', href: '#work' },
   { label: 'Services', href: '#services' },
@@ -35,11 +44,14 @@ export const nav = [
   { label: 'Contact', href: '#contact' },
 ];
 
-// The blog only exists on the .in site, so its canonical links use this address.
-export const blogOrigin = 'https://www.ensembelevents.in';
+export const blogOrigin = site.url;
+
+// Away from the homepage these open their own page instead of a homepage section.
+const pageFor: Record<string, string> = { '#services': '/services', '#contact': '/contact' };
 
 /** Section links work from any page: "#work" becomes "/#work" away from the homepage. */
-export const navFor = (pathname: string) => nav.map((n) => ({ ...n, href: n.href.startsWith('#') && pathname !== '/' ? `/${n.href}` : n.href }));
+export const navFor = (pathname: string) =>
+  nav.map((n) => ({ ...n, href: n.href.startsWith('#') && pathname !== '/' ? (pageFor[n.href] ?? `/${n.href}`) : n.href }));
 
 // Each category re-tints the page when chosen.
 export const categories: { id: Category; label: string }[] = [
@@ -114,10 +126,19 @@ export const process = ['Discover', 'Define', 'Design', 'Develop', 'Deploy', 'De
 
 export const budgets = ['Under ₹5 lakh', '₹5–15 lakh', '₹15–50 lakh', '₹50 lakh – ₹1 crore', 'Above ₹1 crore', 'Not sure yet'];
 
-// CLIENT TO SUPPLY: social profile URLs
+// Social profiles, shown as icons. `icon` is an SVG path on a 24 x 24 grid.
 export const social = [
-  { label: 'Facebook', href: '#' },
-  { label: 'Instagram', href: '#' },
-  { label: 'LinkedIn', href: '#' },
-  { label: 'X', href: '#' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/company/73945958/', icon: 'M3.2 8.9h3.7V21H3.2zM5.05 3a2.15 2.15 0 1 1 0 4.3 2.15 2.15 0 0 1 0-4.3zM9.2 8.9h3.55v1.65h.05c.5-.93 1.7-1.92 3.5-1.92 3.75 0 4.45 2.47 4.45 5.68V21h-3.7v-5.93c0-1.42-.03-3.24-1.97-3.24-1.98 0-2.28 1.54-2.28 3.13V21H9.2z' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@EnsembelEvents', icon: 'M23 7.2a2.9 2.9 0 0 0-2-2.05C19.2 4.65 12 4.65 12 4.65s-7.2 0-9 .5A2.9 2.9 0 0 0 1 7.2 30 30 0 0 0 .5 12 30 30 0 0 0 1 16.8a2.9 2.9 0 0 0 2 2.05c1.8.5 9 .5 9 .5s7.2 0 9-.5a2.9 2.9 0 0 0 2-2.05 30 30 0 0 0 .5-4.8 30 30 0 0 0-.5-4.8zM9.7 15.4V8.6l6 3.4z' },
+  { label: 'Facebook', href: 'https://www.facebook.com/weareensembelevents/', icon: 'M13.6 22v-8.2h2.75l.42-3.2H13.6V8.55c0-.92.26-1.55 1.58-1.55h1.7V4.14A22.6 22.6 0 0 0 14.4 4c-2.45 0-4.13 1.5-4.13 4.24v2.36H7.5v3.2h2.77V22z' },
+];
+
+// Shown on the homepage and in llms.txt.
+export const faqs = [
+  { q: 'What does Ensembel Events do?', a: 'Ensembel Events is an event management company in New Delhi. We plan and produce corporate events, conferences, dealer meets, award shows, press conferences, product launches, road shows, concerts, theme parties and government events.' },
+  { q: 'Which cities do you work in?', a: 'Our office is in Chhatarpur, New Delhi. We work across Delhi NCR, including Gurugram, Noida, Greater Noida and Faridabad, and deliver events across India.' },
+  { q: 'Who have you worked with?', a: 'Our clients include India Today Group, The Times of India, Network18, Mint, HDFC Bank, Apollo Hospitals, Sun Pharma, Droom and BenQ, among others.' },
+  { q: 'How much does an event management company charge in Delhi?', a: 'There is no standard rate. The cost depends on the number of guests, the venue, the stage and sound, artists and travel. Share your date, city, guest count and a budget range, and we will plan to it.' },
+  { q: 'How early should we contact you?', a: 'As soon as you have a rough date. Large conferences and festivals need about three months, product launches six to eight weeks, and a simple press meet can be arranged in a few days.' },
+  { q: 'How do I get a quote?', a: 'Fill in the enquiry form, message us on WhatsApp or call +91 98111 14797. We respond within one working day.' },
 ];

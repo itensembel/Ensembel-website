@@ -1,0 +1,30 @@
+---
+type Props = { faqs: { q: string; a: string }[]; title?: string };
+const { faqs, title = 'Frequently asked questions' } = Astro.props;
+---
+
+<section class="py-16 sm:py-24" aria-labelledby="faq-title">
+  <div class="wrap grid gap-8 lg:grid-cols-12">
+    <h2 id="faq-title" class="text-[clamp(1.9rem,3.4vw,3rem)] lg:col-span-4">{title}</h2>
+    <div class="card px-5 sm:px-8 lg:col-span-8">
+      {faqs.map((f, i) => (
+        <details class="faq border-b border-line last:border-b-0" open={i === 0}>
+          <summary class="flex min-h-14 cursor-pointer items-center justify-between gap-6 py-4 font-display text-xl font-semibold tracking-tight">
+            <h3 class="text-xl leading-snug">{f.q}</h3>
+            <span class="faq-plus" aria-hidden="true"></span>
+          </summary>
+          <p class="max-w-[42rem] pb-6 text-ink/70">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .faq-plus { position: relative; flex: none; width: 1rem; height: 1rem; }
+  .faq-plus::before, .faq-plus::after { content: ''; position: absolute; inset: 50% 0 auto; height: 1.5px; background: var(--accent-ink); transition: transform 0.3s var(--ease-out); }
+  .faq-plus::after { transform: rotate(90deg); }
+  .faq[open] .faq-plus::after { transform: rotate(0deg); }
+</style>

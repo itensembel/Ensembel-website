@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
-import { navFor, site, social } from '../data/site';
+import SocialIcons from './SocialIcons.astro';
+import { navFor, site } from '../data/site';
+import { services } from '../data/services';
 const nav = navFor(Astro.url.pathname);
 const mark = 'ENSEMBEL'.split('');
 ---
@@ -17,14 +19,12 @@ const mark = 'ENSEMBEL'.split('');
         <h2 class="text-xs font-medium tracking-[0.16em] text-ink/60 uppercase">Navigate</h2>
         <ul class="mt-4 space-y-1">
           {nav.map((n) => <li><a href={n.href} class="link-underline min-h-10 text-ink/85 hover:text-ink">{n.label}</a></li>)}
+          <li><a href="/about" class="link-underline min-h-10 text-ink/85 hover:text-ink">About</a></li>
         </ul>
       </nav>
-      <!-- CLIENT TO SUPPLY: social profile URLs -->
       <div class="col-span-6 sm:col-span-4 lg:col-span-2">
-        <h2 class="text-xs font-medium tracking-[0.16em] text-ink/60 uppercase">Social</h2>
-        <ul class="mt-4 space-y-1">
-          {social.map((s) => <li><a href={s.href} class="link-underline min-h-10">{s.label}</a></li>)}
-        </ul>
+        <h2 class="text-xs font-medium tracking-[0.16em] text-ink/60 uppercase">Follow us</h2>
+        <div class="mt-4"><SocialIcons /></div>
       </div>
       <div class="col-span-12 sm:col-span-4 sm:order-none lg:col-span-2">
         <h2 class="text-xs font-medium tracking-[0.16em] text-ink/60 uppercase">Contact</h2>
@@ -34,6 +34,12 @@ const mark = 'ENSEMBEL'.split('');
           <li><a href={site.whatsapp} target="_blank" rel="noopener" class="link-underline min-h-10">WhatsApp</a></li>
         </ul>
       </div>
+      <nav class="col-span-12 border-t border-line pt-8" aria-label="Services">
+        <h2 class="text-xs font-medium tracking-[0.16em] text-ink/60 uppercase">Services</h2>
+        <ul class="mt-4 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-5">
+          {services.map((s) => <li><a href={`/services/${s.slug}`} class="link-underline min-h-10 text-ink/85 hover:text-ink">{s.name}</a></li>)}
+        </ul>
+      </nav>
     </div>
 
     <p class="footer-mark mt-20 flex justify-between font-display text-[clamp(3.5rem,15.5vw,15rem)] leading-[0.8] font-semibold tracking-[-0.04em] text-ink select-none" aria-hidden="true">
@@ -42,7 +48,7 @@ const mark = 'ENSEMBEL'.split('');
 
     <div class="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-sm text-ink/60 sm:flex-row sm:items-center sm:justify-between">
       <p>© 2026 Ensembel Events. All rights reserved.</p>
-      <a href="#" class="link-underline min-h-10">Privacy policy</a>
+      <a href="/privacy" class="link-underline min-h-10">Privacy policy</a>
     </div>
   </div>
 </footer>

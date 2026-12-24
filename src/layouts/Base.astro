@@ -1,31 +1,15 @@
 ---
 import '../styles/global.css';
-import { christmasUntil, site } from '../data/site';
+import Analytics from '../components/Analytics.astro';
+import { christmasUntil, google, site } from '../data/site';
+import { businessLd, websiteLd } from '../lib/seo';
 
-const origin = (Astro.site ?? new URL(site.url)).origin;
-const ogImage = `${origin}/images/og.jpg`;
+const ogImage = `${site.url}/images/og.jpg`;
 
-type Props = { title?: string; description?: string; canonical?: string; image?: string; imageAlt?: string; type?: string; jsonLd?: object };
-const { title = site.title, description = site.description, canonical, image, imageAlt = 'Ensembel Events — corporate and government event management, New Delhi', type = 'website', jsonLd } = Astro.props;
-
-const business = {
-  '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: site.name,
-  url: site.url,
-  telephone: site.phone,
-  email: site.email,
-  foundingDate: String(site.founded),
-  image: ogImage,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    postalCode: site.address.postcode,
-    addressCountry: site.address.country,
-  },
-  areaServed: 'IN',
-};
+type Props = { title?: string; description?: string; canonical?: string; image?: string; imageAlt?: string; type?: string; jsonLd?: object[]; noindex?: boolean };
+const { title = site.title, description = site.description, image = ogImage, imageAlt = 'Ensembel Events, event management company in New Delhi', type = 'website', jsonLd = [], noindex = false } = Astro.props;
+const canonical = Astro.props.canonical ?? site.url + (Astro.url.pathname.replace(/\/$/, '') || '/');
+const graph = { '@context': 'https://schema.org', '@graph': [businessLd, websiteLd, ...jsonLd] };
 ---
 
 <!doctype html>
@@ -35,20 +19,24 @@ const business = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical ?? site.url} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta name="robots" content="max-image-preview:large, max-snippet:-1" />}
+    {google.siteVerification && <meta name="google-site-verification" content={google.siteVerification} />}
     <meta name="theme-color" content="#faf8f4" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical ?? `${origin}/`} />
-    <meta property="og:image" content={image ?? ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? business).replace(/</g, '\\u003c')} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
     <!-- Decide before first paint whether motion is allowed. -->
     <script is:inline define:vars={{ christmasUntil }}>
       (function () {
@@ -60,6 +48,7 @@ const business = {
         setTimeout(function () { if (!window.__eeReady) d.classList.remove('js-motion'); }, 4000);
       })();
     </script>
+    <Analytics />
   </head>
   <body>
     <a href="#main" class="sr-only z-[200] rounded bg-gold px-4 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>

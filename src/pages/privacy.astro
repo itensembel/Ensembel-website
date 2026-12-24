@@ -1,0 +1,22 @@
+---
+import Page from '../layouts/Blog.astro';
+import PageHead from '../components/PageHead.astro';
+import { google, site } from '../data/site';
+import { breadcrumbLd } from '../lib/seo';
+const trail: [string, string][] = [['Privacy policy', '/privacy']];
+---
+
+<Page threads={false} title="Privacy Policy | Ensembel Events" description="How Ensembel Events uses the details you share through this website, WhatsApp, phone and email, and how to ask us to delete them." jsonLd={[breadcrumbLd(trail)]}>
+  <PageHead trail={trail} h1="Privacy *policy*" lead="This page explains what happens to the information you share with Ensembel Events through this website." />
+  <div class="wrap pt-10">
+    <div class="post-body max-w-[46rem]">
+      <h2>Enquiries</h2>
+      <p>The enquiry form asks for your name, phone number, email address and event details. When you press send, WhatsApp opens with those details filled in, and nothing reaches us until you send that message. WhatsApp handles it under its own privacy policy. We use what you send to reply and plan your event.</p>
+      <h2>Visits to this website</h2>
+      <p>Our hosting provider keeps standard technical logs, such as IP addresses, to run and protect the site. Blog images are loaded from an image hosting service.</p>
+      {google.tagManagerId && <p>We use Google Analytics to understand which pages are visited and how people contact us. It sets cookies in your browser. Advertising features are switched off, and we do not send it your name, phone number or email address. You can block it in your browser settings or with Google’s opt-out add-on.</p>}
+      <h2>Your choices</h2>
+      <p>To see, correct or delete the information we hold about you, email <a href={`mailto:${site.email}`}>{site.email}</a> or call <a href={site.phoneHref}>{site.phone}</a>.</p>
+    </div>
+  </div>
+</Page>

@@ -149,6 +149,16 @@ function initForm() {
     return `${site.whatsapp.split('?')[0]}?text=${encodeURIComponent(["Hi, I'd like to plan an event.", ...lines].join('\n'))}`;
   };
 
+  // Analytics records the address of clicked links, so these links never carry the visitor's details in their href.
+  [whatsapp, document.getElementById('enquiry-reopen')].forEach((link) =>
+    link?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const chat = window.open(whatsappHref(), '_blank');
+      if (chat) chat.opener = null;
+      else location.href = whatsappHref();
+    }),
+  );
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (button.disabled) return;
@@ -162,11 +172,12 @@ function initForm() {
       success.focus();
       if (app.motion) gsap.from(success, { opacity: 0, y: 16, duration: 0.6, ease: 'power3.out' });
     };
-    const finish = () => { app.motion ? gsap.to(form, { opacity: 0, y: -12, duration: 0.35, ease: 'power2.in', onComplete: done }) : done(); };
+    const finish = () => {
+      (window as any).gtag?.('event', 'generate_lead', { method: enquiryVia, event_type: field('eventType').value || 'not given' });
+      app.motion ? gsap.to(form, { opacity: 0, y: -12, duration: 0.35, ease: 'power2.in', onComplete: done }) : done(); };
 
     if ((enquiryVia as string) === 'whatsapp') {
       const href = whatsappHref();
-      (document.getElementById('enquiry-reopen') as HTMLAnchorElement).href = href;
       const chat = window.open(href, '_blank');
       if (chat) chat.opener = null;
       else location.href = href; // new tab blocked
@@ -185,7 +196,6 @@ function initForm() {
     button.disabled = false;
     button.textContent = 'Send enquiry';
     if (!res?.ok) {
-      whatsapp.href = whatsappHref();
       failed.hidden = false;
       failed.scrollIntoView({ block: 'nearest' });
       return;

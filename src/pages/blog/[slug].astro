@@ -2,6 +2,7 @@
 import Blog from '../../layouts/Blog.astro';
 import PostCard from '../../components/PostCard.astro';
 import { blogOrigin, site } from '../../data/site';
+import { breadcrumbLd, businessId } from '../../lib/seo';
 import { coverSrcset, coverUrl, formatDate, getPost, getPosts, setCache, type Post, type PostSummary } from '../../lib/blog';
 import { renderMarkdown } from '../../lib/markdown';
 
@@ -22,20 +23,21 @@ if (!post) Astro.response.status = failed ? 503 : 404;
 setCache(Astro.response.headers, !!post);
 
 const url = `${blogOrigin}/blog/${post?.slug ?? ''}`;
+// Google shows about 155 characters, so cut a long excerpt at a word.
+const summary = post && (post.excerpt.length > 156 ? `${post.excerpt.slice(0, 155).replace(/\s+\S*$/, '')}…` : post.excerpt);
 const share = post && [
   { label: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${post.title} ${url}`)}` },
   { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
 ];
 const head = post
   ? {
-      title: `${post.title} — Ensembel Events`,
-      description: post.excerpt,
+      title: post.title.length > 44 ? post.title : `${post.title} | Ensembel Events`,
+      description: summary!,
       canonical: url,
       image: coverUrl(post.cover.id, 1200, '1200:630'),
       imageAlt: post.title,
       type: 'article',
-      jsonLd: {
-        '@context': 'https://schema.org',
+      jsonLd: [breadcrumbLd([['Blog', '/blog'], [post.title, `/blog/${post.slug}`]]), {
         '@type': 'BlogPosting',
         headline: post.title,
         description: post.excerpt,
@@ -43,11 +45,11 @@ const head = post
         datePublished: post.date,
         dateModified: post.updated ?? post.date,
         mainEntityOfPage: url,
-        author: { '@type': 'Organization', name: site.name },
-        publisher: { '@type': 'Organization', name: site.name },
-      },
+        author: { '@type': 'Organization', '@id': businessId, name: site.name, url: site.url },
+        publisher: { '@id': businessId },
+      }],
     }
-  : { title: failed ? 'Post unavailable — Ensembel Events' : 'Post not found — Ensembel Events', canonical: `${blogOrigin}/blog` };
+  : { title: failed ? 'Post unavailable | Ensembel Events' : 'Post not found | Ensembel Events', noindex: true };
 ---
 
 <Blog {...head} threads={!post}>
@@ -61,7 +63,7 @@ const head = post
         <p class="mt-6 text-ink/60" data-reveal><time datetime={post.date}>{formatDate(post.date)}</time><span class="mx-2.5" aria-hidden="true">·</span>{post.minutes} min read</p>
       </header>
       <div class="wrap mt-10 sm:mt-14">
-        <img src={coverUrl(post.cover.id, 1600)} srcset={coverSrcset(post.cover.id, [640, 1200, 1600, 2400])} sizes="(min-width: 1240px) 1152px, 94vw" width={post.cover.w} height={post.cover.h} alt="" fetchpriority="high" class="mx-auto max-h-[80svh] w-full max-w-6xl rounded-[24px] bg-paper-2 object-cover" />
+        <img src={coverUrl(post.cover.id, 1600)} srcset={coverSrcset(post.cover.id, [640, 1200, 1600, 2400])} sizes="(min-width: 1240px) 1152px, 94vw" width={post.cover.w} height={post.cover.h} alt={post.title} fetchpriority="high" class="mx-auto max-h-[80svh] w-full max-w-6xl rounded-[24px] bg-paper-2 object-cover" />
       </div>
       <div class="mx-auto mt-10 max-w-[64rem] px-4 sm:mt-12 sm:px-6">
         <div class="post-body" set:html={renderMarkdown(post.content)} />

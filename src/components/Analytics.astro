@@ -1,0 +1,29 @@
+---
+// Google Tag Manager, which loads Google Analytics. Runs only on the live domain, so test visits are not counted.
+import { google, site } from '../data/site';
+const id = google.tagManagerId;
+const host = new URL(site.url).host;
+---
+
+{id && (
+  <script is:inline define:vars={{ id, host }}>
+    if (location.host === host) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      // Visit counts only: no advertising storage or personalisation.
+      gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+      gtag('js', new Date());
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=' + id;
+      document.head.appendChild(s);
+      // Contact clicks. The enquiry form sends generate_lead itself (src/scripts/ui.ts).
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a) return;
+        var name = a.href.startsWith('tel:') ? 'phone_click' : a.href.startsWith('mailto:') ? 'email_click' : /^https:\/\/wa\.me\/\d/.test(a.href) ? 'whatsapp_click' : '';
+        if (name) gtag('event', name, { page_path: location.pathname });
+      });
+    }
+  </script>
+)}

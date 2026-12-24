@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Blog.astro';
+import PageHead from '../components/PageHead.astro';
+import SocialIcons from '../components/SocialIcons.astro';
+import { site } from '../data/site';
+import { breadcrumbLd, businessId } from '../lib/seo';
+
+const trail: [string, string][] = [['Contact', '/contact']];
+const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.name}, ${site.address.street}, ${site.address.city} ${site.address.postcode}`)}`;
+const ld = { '@type': 'ContactPage', url: `${site.url}/contact`, name: 'Contact Ensembel Events', about: { '@id': businessId } };
+const ways = [
+  ['Call', site.phone, site.phoneHref],
+  ['WhatsApp', 'Send us a message', site.whatsapp],
+  ['Email', site.email, `mailto:${site.email}`],
+  ['Office', `${site.address.street}, ${site.address.city} ${site.address.postcode}`, map],
+];
+---
+
+<Page threads={false} title="Contact Ensembel Events | Event Planners in New Delhi" description="Contact Ensembel Events in Chhatarpur, New Delhi. Call +91 98111 14797, message us on WhatsApp or send your event details. We reply in one working day." jsonLd={[breadcrumbLd(trail), ld]}>
+  <PageHead trail={trail} h1="Talk to *our team*" lead="Tell us the date, the city, how many guests you expect and a rough budget. That is enough for a useful first conversation, and we respond within one working day." />
+  <ul class="wrap grid gap-4 pt-12 sm:grid-cols-2 lg:grid-cols-4">
+    {ways.map(([k, v, href]) => (
+      <li class="card relative p-6 transition-colors hover:border-accent">
+        <h2 class="text-sm font-medium tracking-normal text-ink/60">{k}</h2>
+        <a href={href} class="mt-2 block text-lg font-medium [overflow-wrap:anywhere] after:absolute after:inset-0" {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{v}</a>
+      </li>
+    ))}
+  </ul>
+  <section class="wrap flex flex-wrap items-center gap-4 pt-10" aria-label="Social media">
+    <h2 class="text-xl">Follow us</h2>
+    <SocialIcons />
+  </section>
+</Page>

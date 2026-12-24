@@ -1,0 +1,31 @@
+---
+import Page from '../../layouts/Blog.astro';
+import PageHead from '../../components/PageHead.astro';
+import { byId } from '../../data/media';
+import { services } from '../../data/services';
+import { site } from '../../data/site';
+import { breadcrumbLd } from '../../lib/seo';
+
+const trail: [string, string][] = [['Services', '/services']];
+const list = { '@type': 'ItemList', name: 'Event management services', itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: `${site.url}/services/${s.slug}` })) };
+---
+
+<Page threads={false} title="Event Management Services in Delhi NCR | Ensembel Events" description="Event management services from New Delhi: corporate events, conferences, dealer meets, award shows, product launches, road shows, concerts and gifting." jsonLd={[breadcrumbLd(trail), list]}>
+  <PageHead trail={trail} h1="Event management *services*" lead="From a press meet for thirty reporters to a four-day music festival, one team plans the event, builds it and runs it on the day. Choose a service to see what is included and how we approach it." />
+  <section class="wrap grid gap-6 pt-12 sm:grid-cols-2 sm:pt-16 lg:grid-cols-3" aria-label="All services">
+    {services.map((s, i) => {
+      const m = byId[s.media[0]];
+      return (
+        <article class="card group relative overflow-hidden">
+          <div class="relative aspect-[3/2] overflow-hidden bg-paper-2">
+            <img src={m.thumb} width={m.w} height={m.h} alt={m.alt} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" class="media-fit transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+          </div>
+          <div class="p-6">
+            <h2 class="text-2xl leading-tight"><a href={`/services/${s.slug}`} class="transition-colors group-hover:text-accent-ink after:absolute after:inset-0">{s.name}</a></h2>
+            <p class="mt-2 text-ink/65">{s.short}</p>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+</Page>

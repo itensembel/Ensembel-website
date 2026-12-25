@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
-import { christmasUntil, google, site } from '../data/site';
+import { google, newYear, site } from '../data/site';
 import { businessLd, websiteLd } from '../lib/seo';
 
 const ogImage = `${site.url}/images/og.jpg`;
@@ -38,10 +38,10 @@ const graph = { '@context': 'https://schema.org', '@graph': [businessLd, website
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, '\\u003c')} />
     <!-- Decide before first paint whether motion is allowed. -->
-    <script is:inline define:vars={{ christmasUntil }}>
+    <script is:inline define:vars={{ newYearUntil: newYear.until }}>
       (function () {
         var d = document.documentElement;
-        if (Date.now() < Date.parse(christmasUntil)) d.classList.add('christmas');
+        if (Date.now() < Date.parse(newYearUntil)) d.classList.add('newyear');
         d.classList.add('js');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('js-motion');
         // Safety net: if the app script never starts, show content without motion.

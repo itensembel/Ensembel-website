@@ -1,20 +1,36 @@
 ---
-// The Santa cap only shows while the Christmas theme is on (see christmasUntil in src/data/site.ts).
+// The firework only shows while the New Year theme is on (see newYear in src/data/site.ts).
 const { class: className, ...rest } = Astro.props as { class?: string; loading?: 'lazy' };
 ---
 
 <span class="relative inline-block align-top">
   <img src="/images/ensembel-logo.webp" alt="Ensembel Events" width="307" height="120" class={className} {...rest} />
-  <svg class="santa-cap" viewBox="0 0 100 78" aria-hidden="true">
-    <path d="M12 58C16 30 34 8 58 8c17 0 29 12 33 34-8-9-15-12-22-11 8 8 13 17 15 27z" fill="#d3202f" />
-    <path d="M69 31c8 8 13 17 15 27H66c2-10 1-19-7-27 3-1 7-1 10 0z" fill="#a81623" />
-    <path d="M24 44c5-14 15-25 28-28" fill="none" stroke="#fff" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round" />
-    <rect x="4" y="53" width="88" height="20" rx="10" fill="#fff" stroke="#d9d4ca" stroke-width="1.5" />
-    <circle cx="91" cy="45" r="8.5" fill="#fff" stroke="#d9d4ca" stroke-width="1.5" />
+  <svg class="logo-burst" viewBox="0 0 100 56" fill="none" stroke-linecap="round" aria-hidden="true">
+    <path class="ray" d="M35.0 50.0L13.0 50.0M37.9 41.2L20.1 28.3M45.4 35.7L38.6 14.8M54.6 35.7L61.4 14.8M62.1 41.2L79.9 28.3M65.0 50.0L87.0 50.0" stroke="#e3a81c" stroke-width="4" />
+    <path class="ray" d="M33.8 44.7L22.4 41.0M40.0 36.2L33.0 26.5M50.0 33.0L50.0 21.0M60.0 36.2L67.0 26.5M66.2 44.7L77.6 41.0" stroke="#c96f0c" stroke-width="3.2" />
+    <g class="tips">
+    <circle cx="6.0" cy="50.0" r="2.9" fill="#e3a81c" />
+    <circle cx="15.8" cy="38.9" r="2.1" fill="#e3a81c" />
+    <circle cx="14.4" cy="24.1" r="2.9" fill="#d3202f" />
+    <circle cx="28.8" cy="20.9" r="2.1" fill="#e3a81c" />
+    <circle cx="36.4" cy="8.2" r="2.9" fill="#e3a81c" />
+    <circle cx="50.0" cy="14.0" r="2.1" fill="#e3a81c" />
+    <circle cx="63.6" cy="8.2" r="2.9" fill="#d3202f" />
+    <circle cx="71.2" cy="20.9" r="2.1" fill="#e3a81c" />
+    <circle cx="85.6" cy="24.1" r="2.9" fill="#e3a81c" />
+    <circle cx="84.2" cy="38.9" r="2.1" fill="#e3a81c" />
+    <circle cx="94.0" cy="50.0" r="2.9" fill="#d3202f" />
+    </g>
   </svg>
 </span>
 
 <style>
-  .santa-cap { display: none; position: absolute; left: 2.5%; bottom: 72%; width: 25%; transform: rotate(-9deg); transform-origin: 50% 90%; pointer-events: none; overflow: visible; }
-  :global(html.christmas) .santa-cap { display: block; }
+  .logo-burst { display: none; position: absolute; left: -1%; bottom: 80%; width: 33%; pointer-events: none; overflow: visible; }
+  :global(html.newyear) .logo-burst { display: block; }
+  .ray { stroke-dasharray: 24; animation: burst-ray 4.5s var(--ease-out) infinite; }
+  .tips { animation: burst-tips 4.5s ease-in-out infinite; }
+  /* Shoots out, holds, then dims and starts again. Without motion it simply stays drawn. */
+  @keyframes burst-ray { 0% { stroke-dashoffset: 24; opacity: 0; } 14%, 86% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes burst-tips { 0%, 9% { opacity: 0; } 18%, 38%, 58%, 78% { opacity: 1; } 28%, 48%, 68% { opacity: 0.45; } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ray, .tips { animation: none; } }
 </style>

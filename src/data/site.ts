@@ -18,9 +18,9 @@ export const site = {
   founded: 2008,
 };
 
-// Christmas theme: Santa cap on the logo, snow and stars on the homepage. It switches itself off at this time.
-// Set a new date to bring it back, or a past date to turn it off now.
-export const christmasUntil = '2027-01-02T00:00:00+05:30';
+// New Year theme: gold firework on the logo, and fireworks, confetti and a greeting on the homepage.
+// It switches itself off at this time. Next year, change the year and the date; to turn it off now, set a past date.
+export const newYear = { year: 2027, until: '2027-01-11T00:00:00+05:30' };
 
 // How the enquiry form sends: 'whatsapp' opens a chat with the details filled in.
 // 'email' uses src/pages/api/enquiry.ts and needs SMTP_USER and SMTP_PASS set in Vercel first.

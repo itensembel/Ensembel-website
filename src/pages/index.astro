@@ -39,7 +39,7 @@ import { faqLd } from '../lib/seo';
     import { initApp } from '../scripts/main';
     initApp();
     const page = document.documentElement.classList;
-    if (page.contains('christmas') && page.contains('js-motion')) import('../scripts/christmas').then((m) => m.startChristmas());
+    if (page.contains('newyear') && page.contains('js-motion')) import('../scripts/newyear').then((m) => m.startNewYear());
     const slot = document.getElementById('latest-posts')!;
     fetch('/partials/latest-posts')
       .then((r) => (r.ok ? r.text() : ''))
